@@ -42,7 +42,7 @@ import numpy as np
 
 from .align import LocalAlignment, align_local
 from .align import MATCH_SCORE as MATCH_SCORE  # noqa: PLC0414 (re-exported for callers)
-from .core import SYMBOLS, accumulate_alignment, build_theta
+from .core import CombinedAlignmentCounts, accumulate_alignment, build_theta
 
 AlignReadFn = Callable[[str, str], list[LocalAlignment]]
 
@@ -312,7 +312,7 @@ def run_asem_hybrid_loop(
         for it in range(1, max_iterations + 1):
             theta_prev = theta
             n = len(theta)
-            counts = np.zeros((len(SYMBOLS), n), dtype=np.int64)
+            counts = CombinedAlignmentCounts.empty(n)
             n_placed = 0
             unplaced_reads: list[str] = []
             placed: list[tuple[str, list[LocalAlignment]]] = []
@@ -330,7 +330,7 @@ def run_asem_hybrid_loop(
                 else:
                     unplaced_reads.append(read)
 
-            depths = counts.sum(axis=0)
+            depths = counts.reference_depths()
             gaps = uncovered_gaps(depths, min_anchor_len)
             boundary_reads = recruit_boundary_reads(placed, gaps, boundary_flank or 0)
             if gaps:

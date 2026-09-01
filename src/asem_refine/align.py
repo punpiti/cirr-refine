@@ -79,20 +79,24 @@ def align_local(read: str, reference: str, try_reverse_complement: bool = True) 
     return fwd
 
 
-def placement_base_calls(aln: LocalAlignment) -> dict[int, str]:
-    """Map an alignment's read bases onto absolute reference-column positions.
-
-    Only positions where the reference has a base contribute a call: either
-    the read's base (a match/mismatch vote) or "-" (a deletion vote, when the
-    read has a gap at that reference column). Insertions in the read (extra
-    read bases not present in the reference) are dropped -- this
-    match-state-only design does not let reads extend theta's length.
-    """
+def placement_observations(
+    aln: LocalAlignment,
+) -> tuple[dict[int, str], dict[int, str], int]:
+    """Return reference-column calls, insertion-slot sequences, and ref end."""
     calls: dict[int, str] = {}
+    insertions: dict[int, list[str]] = {}
     ref_pos = aln.ref_start
     for ref_ch, read_ch in zip(aln.ref_aligned, aln.read_aligned):
         if ref_ch == "-":
-            continue  # insertion in the read; not represented in theta
+            if read_ch != "-":
+                insertions.setdefault(ref_pos, []).append(read_ch)
+            continue
         calls[ref_pos] = read_ch
         ref_pos += 1
+    return calls, {slot: "".join(seq) for slot, seq in insertions.items()}, ref_pos
+
+
+def placement_base_calls(aln: LocalAlignment) -> dict[int, str]:
+    """Map an alignment's calls onto existing reference coordinates only."""
+    calls, _, _ = placement_observations(aln)
     return calls
