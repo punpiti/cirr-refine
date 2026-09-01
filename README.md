@@ -6,6 +6,8 @@ divergent from the sample (e.g. a related-but-not-identical species'
 mitochondrial genome). Implements ASEM (EM / match-state-only Profile HMM
 consensus) with optional recursive partial alignment and local de novo
 gap-filling (ASEM-Hybrid) for regions no single read can reach.
+The combined-alignment consensus supports substitutions, majority-gap
+deletions, and read-supported insertions relative to the starting reference.
 
 See the accompanying paper for the method and its validation.
 
