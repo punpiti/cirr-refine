@@ -1,5 +1,7 @@
 # asem-refine
 
+Current release: **v0.4.0**.
+
 Sample-specific reference sequence estimation from low-depth short reads,
 for cases where the closest available reference is still meaningfully
 divergent from the sample (e.g. a related-but-not-identical species'
@@ -8,6 +10,9 @@ consensus) with optional recursive partial alignment and local de novo
 gap-filling (ASEM-Hybrid) for regions no single read can reach.
 The combined-alignment consensus supports substitutions, majority-gap
 deletions, and read-supported insertions relative to the starting reference.
+For every sufficiently supported column, a strict gap majority removes the
+column; otherwise, the nucleotide plurality among A/C/G/T is retained. This
+same rule is applied to reference columns and candidate insertion columns.
 
 See the accompanying paper for the method and its validation.
 

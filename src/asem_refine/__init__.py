@@ -14,7 +14,7 @@ from .hybrid import run_asem_hybrid_loop
 from .ncbi import resolve_reference
 from .seqio import read_fasta, read_reads, write_fasta
 
-__version__ = "0.1.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
