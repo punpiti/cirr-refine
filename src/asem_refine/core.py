@@ -163,8 +163,10 @@ def build_theta(theta_prev: str, counts: CombinedAlignmentCounts, w: float) -> s
             for offset in range(insertion_matrix.shape[1]):
                 nucleotide_counts = insertion_matrix[:, offset]
                 gap_count = insertion_depth - int(nucleotide_counts.sum())
-                if 2 * gap_count <= insertion_depth:
-                    output.append(BASES[int(nucleotide_counts.argmax())])
+                max_count = int(nucleotide_counts.max())
+                winners = np.flatnonzero(nucleotide_counts == max_count)
+                if 2 * gap_count <= insertion_depth and len(winners) == 1:
+                    output.append(BASES[int(winners[0])])
 
         if slot == n:
             continue
@@ -174,6 +176,9 @@ def build_theta(theta_prev: str, counts: CombinedAlignmentCounts, w: float) -> s
             continue
         if 2 * int(counts.reference[SYMBOL_IDX["-"], slot]) > depth:
             continue
-        output.append(BASES[int(counts.reference[: len(BASES), slot].argmax())])
+        nucleotide_counts = counts.reference[: len(BASES), slot]
+        max_count = int(nucleotide_counts.max())
+        winners = np.flatnonzero(nucleotide_counts == max_count)
+        output.append(BASES[int(winners[0])] if len(winners) == 1 else theta_prev[slot])
 
     return "".join(output)
