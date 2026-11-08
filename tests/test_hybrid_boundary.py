@@ -1,4 +1,4 @@
-"""Focused regression tests for boundary-recruited ASEM-Hybrid."""
+"""Focused regression tests for boundary-recruited CIRR-Hybrid."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import unittest
 
 import numpy as np
 
-from asem_refine.align import LocalAlignment
-from asem_refine.hybrid import (
+from cirr_refine.align import LocalAlignment
+from cirr_refine.hybrid import (
     alignment_ref_interval,
     recruit_boundary_reads,
     uncovered_gaps,

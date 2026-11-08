@@ -1,14 +1,11 @@
-"""E-step alignment rules: the plain single-shot rule and OJEMB's recursive
-partial-alignment extension. Ported from
-scripts/refine_reference/baseline_ieee_access.py and baseline_ojemb.py.
-"""
+"""Read placement for CIRR and its recursive partial-alignment variant."""
 
 from __future__ import annotations
 
 import functools
 
 from .align import MATCH_SCORE, LocalAlignment, align_local, reverse_complement
-from .core import AsemResult, run_asem_em_loop
+from .core import CirrResult, run_cirr_em_loop
 
 
 def _align_read_plain(
@@ -76,7 +73,7 @@ def build_align_read_fn(
     tau: float, recursive: bool, min_leftover_len: int = 30, try_reverse_complement: bool = True
 ):
     """The single point that turns (tau, recursive, try_reverse_complement)
-    into an AlignReadFn -- shared by run_asem() below and the CLI's hybrid
+    into an AlignReadFn -- shared by run_cirr() below and the CLI's hybrid
     path, so both variants always use the exact same E-step rule."""
     if recursive:
         return functools.partial(
@@ -88,23 +85,24 @@ def build_align_read_fn(
     return functools.partial(_align_read_plain, tau=tau, try_reverse_complement=try_reverse_complement)
 
 
-def run_asem(
+def run_cirr(
     theta_init: str,
     reads: list[str],
     tau: float = 0.5,
     w: float = 0.1,
     max_iterations: int = 6,
     n_workers: int = 1,
-    recursive: bool = True,
+    recursive: bool = False,
     min_leftover_len: int = 30,
     try_reverse_complement: bool = True,
-) -> AsemResult:
-    """Plain ASEM (recursive=False) or ASEM+recursive-partial-alignment
-    (recursive=True, the default -- it never measured worse than plain ASEM
-    on this project's benchmark grid and recovers real signal on real,
-    noisy reads, so there is no reason to default it off)."""
+) -> CirrResult:
+    """Run CIRR with optional recursive partial alignment.
+
+    The default is the non-recursive CIRR research configuration.
+    Set recursive=True to enable recursive partial alignment.
+    """
     align_read_fn = build_align_read_fn(tau, recursive, min_leftover_len, try_reverse_complement)
-    return run_asem_em_loop(
+    return run_cirr_em_loop(
         theta_init=theta_init,
         reads=reads,
         align_read_fn=align_read_fn,

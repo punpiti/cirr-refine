@@ -1,0 +1,85 @@
+{
+  "source_repository": "https://github.com/punpiti/cirr-refine-benchmarks",
+  "source_commit": "3da85dacaa90626fa3ee93f9b6a412d9ce959677",
+  "source_manifest": "tcbb-20261102/followup/followup_snapshot.json",
+  "source_manifest_sha256": "5c55bb33f745c8ef2fe79626b945907697b77bc5a3e9157717160c01c3230f32",
+  "accepted_execution_plan_sha256": "7577caf3258ebf03dd6ac75f495539527b9dc469b95c8f7e9f608c224a3e88a8",
+  "normalization": "Rename method identifiers; replace research-module imports with package-relative imports; ignore docstrings/comments and empty Python type_params AST field. Computation, constants and defaults in mapped symbols remain unchanged.",
+  "scope": "Core consensus, Hybrid loop, bidirected assembly, boundary recruitment, alignment scoring and traceback. CLI and placement adapters have separate end-to-end parity tests.",
+  "modules": [
+    {
+      "source_file": "tcbb-20261102/followup/snapshot/scripts/asem_core.py",
+      "source_sha256": "9b15fb43264dbdead1be68f337ff1fe3ca7368fee612049d28139d6f018514a6",
+      "runtime_file": "core.py",
+      "symbols": {
+        "AlignReadFn": "eb81e454a00d87205adbf19a68e6a8802b587415654cf23c162a275ca6c0df3a",
+        "BASES": "9e184c00c5639d7f5b639d058594dbc2fe0109b2069a3bd519e97b45056c9b23",
+        "BASE_IDX": "f365c577aa5e192c71f7291d5c246655bbab6628459180156e2c5b9f33c9b4df",
+        "CirrResult": "ee2497f8e34bc795d18ab76aa4567e12b54bc70155bb26044f79b31b8d53e553",
+        "CombinedAlignmentCounts": "5546974aab6c3970a7d83d800a7a418c73b89d06e4e5a3fe10aafe42c73f8853",
+        "IterationStats": "60a16132837233c12336722d7202507833e3de2bdf135745846428840baaae0d",
+        "SYMBOLS": "a7de934565583531da7448c50dd0f665d4e22016a58e4b53daedc193146120b5",
+        "SYMBOL_IDX": "e1bc3a10c74246409e927023ba57e26f97178dfe14c8f2327b44b3e9c8bddeea",
+        "accumulate_alignment": "4f1b2a8148175044764bff3e9bd64beafaa79b9a441d29c62d2e1d6146dae542",
+        "build_theta": "77d32494ca1af0416a387798aa1da52f4122333c2e71f38f2cc3d97ccf76e6e4",
+        "run_cirr_em_loop": "d26e3facfeb03b46c90fa5e3a8b026bb74336b8231acc3b388368924fc3e3f70",
+        "tie_break": "c83b135d17a11877ba49fc87423d0e02a697c651ca759db0d6d7fb226787f1c4"
+      }
+    },
+    {
+      "source_file": "tcbb-20261102/followup/snapshot/scripts/asem_hybrid.py",
+      "source_sha256": "7e88a0b6c7c53cfd5a86d0c5eae6682d8cc625283e31f0836ea48aec6d02d136",
+      "runtime_file": "hybrid.py",
+      "symbols": {
+        "AlignReadFn": "eb81e454a00d87205adbf19a68e6a8802b587415654cf23c162a275ca6c0df3a",
+        "CirrHybridResult": "5f50151f6abc3d24e9afe07f8ddef8ab3f808bc89c411c09b53c46d02a3f74ea",
+        "HybridIterationStats": "95438d5fde33c57da7f13ec800bd40f84d2f582633ef47916cbed88dfefc3677",
+        "MATCH_SCORE": "7ebd98b9cc6083fe75344cd8b4ef3ab47b633e09b5345942ec7b1c6c9f7d9084",
+        "anchor_contigs": "e80ea6b7420672e37420d9360b1b94b070775a63538d72b5c9b219ccfdd81cdb",
+        "assemble_overlap_contigs": "21102135c614ef53a22fec62b185a7e664ba1a0c087ad0bddad973ee21dd74b9",
+        "has_uncovered_gap": "207d5102a48fb489d89d2d4ffdd125e76f9d0c07814ec1de60bafed7baff9d62",
+        "run_cirr_hybrid_loop": "eeafdf01472ad564ce040dbad45d6c445c547ef3c7a5e9787626bbc9d37ddbe5",
+        "suffix_prefix_overlap": "ea3450f17aea1d31bec541ce8c12b583695cc1084e62614ecf3d862b55fd00fa"
+      }
+    },
+    {
+      "source_file": "tcbb-20261102/followup/snapshot/scripts/asem_hybrid_boundary.py",
+      "source_sha256": "714cd962b4c257b2beeae6baac2de41d0070001afc721eb6849e5bd1ca3f0445",
+      "runtime_file": "boundary.py",
+      "symbols": {
+        "AlignReadFn": "eb81e454a00d87205adbf19a68e6a8802b587415654cf23c162a275ca6c0df3a",
+        "BoundaryHybridIterationStats": "d402e9676e587700a4b9c2d504c13f056ad21bdef3e8903247c7e589c082c2eb",
+        "CirrBoundaryHybridResult": "4ff0625983b7f8e75db6952ffcdbfc80ba5d2a36613184e800c422d188316182",
+        "alignment_ref_interval": "b2adce3ccbd623289e2dfd317e4c0eb418f608ce36556910bd3036db16e13712",
+        "recruit_boundary_reads": "3383a427f21e9bfe92bbdb19f20e645271a822e2a5d541aec16c2b5ac3273e31",
+        "run_cirr_boundary_hybrid_loop": "81cf87c9ef471619709586fdfab83e730767a1b6ca6afa4f098bbd4ec406981d",
+        "uncovered_gaps": "cbd8d3f352e9c40a529bb4d0d969fda660ba645d45721d76e1f79869a550f3ac"
+      }
+    },
+    {
+      "source_file": "tcbb-20261102/followup/snapshot/scripts/common.py",
+      "source_sha256": "9cc7a6cca27962b523182fa8afcecdf97bf41c8c76a02118ab567f3254652aa2",
+      "runtime_file": "align.py",
+      "symbols": {
+        "LocalAlignment": "ab2caea094e7cbd03c4879b2af2443051c18a5ea483ece38cd48d72d6789115f",
+        "_COMPLEMENT": "0edbfef263583e7d4b3559d908c2b75ca3492e90c640257cb91458893026333a",
+        "_SW_GAP_EXTEND": "f7b33e6844e9dfdfe6aca3e410424d9f7cedad3200720f8ff47fda874804a7a8",
+        "_SW_GAP_OPEN": "5061937cc42302ca96088ca6ac2d2c1fa248e8fd5196e332c6f63edfd2f4fbb0",
+        "_SW_MATRIX": "bc5f5ad120957305b765a2071f32b0899cc520c25fd61616e1093b9de572619a",
+        "_align_local_one_strand": "b81c4610dc4f7705519eca7527d4881d6b78ed4d7ddffc8ca26db9347787cb8b",
+        "align_local": "2e7a6a1d37ee46fd423891cbdd1c117233725ee630bcebe47cf8d47088c6bf64",
+        "placement_base_calls": "ef8e06a111f6f4f35c5d1aa36e37aebdd9a8c9106360b0c524c6de4e29f7ac9a",
+        "placement_observations": "fba2336a5459a40ed685af42a0e99bbbd625d2839d7fed1f04635a662ab0848b",
+        "reverse_complement": "f684de272cb7420c299dfe1bfa91112e4047af4b931c606e3e1f02ce39780243"
+      }
+    }
+  ],
+  "source_file_sha256": {
+    "tcbb-20261102/followup/snapshot/scripts/asem_core.py": "9b15fb43264dbdead1be68f337ff1fe3ca7368fee612049d28139d6f018514a6",
+    "tcbb-20261102/followup/snapshot/scripts/asem_hybrid.py": "7e88a0b6c7c53cfd5a86d0c5eae6682d8cc625283e31f0836ea48aec6d02d136",
+    "tcbb-20261102/followup/snapshot/scripts/asem_hybrid_boundary.py": "714cd962b4c257b2beeae6baac2de41d0070001afc721eb6849e5bd1ca3f0445",
+    "tcbb-20261102/followup/snapshot/scripts/common.py": "9cc7a6cca27962b523182fa8afcecdf97bf41c8c76a02118ab567f3254652aa2",
+    "tcbb-20261102/followup/snapshot/scripts/baseline_ieee_access.py": "b67b10bc11b506f2b75358ab085bda47cb944ed238ef7571da6f9effe8db29d6",
+    "tcbb-20261102/followup/snapshot/scripts/baseline_ojemb.py": "0f53f47f0c82b9a81da6498a1169d7a35a80c05b98ce806ff8d407aae4c72ba7"
+  }
+}

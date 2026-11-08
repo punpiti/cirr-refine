@@ -1,12 +1,8 @@
-"""Shared EM loop: position/symbol tallying, the match-state-only consensus
-rule, and the iterate-until-stable loop. Ported from the paper's research
-codebase (scripts/refine_reference/asem_core.py); see that file's docstring
-and the paper (Section 2.2, "Approximate Structural EM algorithm") for the
-full derivation.
-"""
+"""Combined-alignment consensus and refinement loop from the pinned research engine."""
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
@@ -15,13 +11,19 @@ import numpy as np
 
 from .align import LocalAlignment, placement_observations
 
+# Symbol -> row index into the (5, n) count array used by build_theta.
+# A numpy count array (not one Counter object per reference position) is
+# used so this stays cheap at real-genome scale (a chromosome-length
+# reference would mean tens/hundreds of millions of positions -- that many
+# separate Counter objects would be prohibitively slow and memory-heavy;
+# a contiguous (5, n) int array is not).
 SYMBOLS = "ACGT-"
 SYMBOL_IDX = {s: i for i, s in enumerate(SYMBOLS)}
 BASES = SYMBOLS[:-1]
 BASE_IDX = {s: i for i, s in enumerate(BASES)}
 
-# (read, theta) -> accepted local alignments for that read (already
-# threshold-filtered by the caller; empty list means unplaced).
+# AlignReadFn: (read, theta) -> accepted local alignments for that read
+# (already threshold-filtered by the caller; empty list means unplaced).
 AlignReadFn = Callable[[str, str], list[LocalAlignment]]
 
 
@@ -34,7 +36,7 @@ class IterationStats:
 
 
 @dataclass
-class AsemResult:
+class CirrResult:
     theta: str
     history: list[IterationStats] = field(default_factory=list)
     theta_by_iteration: list[str] = field(default_factory=list)
@@ -60,19 +62,23 @@ class CombinedAlignmentCounts:
         return self.reference.sum(axis=0)
 
 
-def run_asem_em_loop(
+def run_cirr_em_loop(
     theta_init: str,
     reads: list[str],
     align_read_fn: AlignReadFn,
     w: float = 0.1,
     max_iterations: int = 6,
     n_workers: int = 1,
-) -> AsemResult:
+) -> CirrResult:
     theta = theta_init
     history: list[IterationStats] = []
     theta_by_iteration: list[str] = []
     prev_unplaced_count: int | None = None
 
+    # n_workers<=1 (the common case when this run itself is one job in an
+    # outer parallel grid) skips ProcessPoolExecutor entirely: spawning a
+    # subprocess pool per run call turned out to dominate runtime (each
+    # spawned worker re-imports scipy/pandas/skbio from scratch).
     pool = ProcessPoolExecutor(max_workers=n_workers) if n_workers > 1 else None
     try:
         for it in range(1, max_iterations + 1):
@@ -82,6 +88,10 @@ def run_asem_em_loop(
             n_placed = 0
             n_unplaced = 0
 
+            # Stream alignment results into `counts` as they arrive instead
+            # of collecting every LocalAlignment in a list first: at WGS
+            # read counts (millions), holding all of them in memory at once
+            # is the real cost, not the alignment computation itself.
             if pool is not None:
                 results = pool.map(align_read_fn, reads, [theta] * len(reads), chunksize=32)
             else:
@@ -109,7 +119,7 @@ def run_asem_em_loop(
         if pool is not None:
             pool.shutdown()
 
-    return AsemResult(theta=theta, history=history, theta_by_iteration=theta_by_iteration)
+    return CirrResult(theta=theta, history=history, theta_by_iteration=theta_by_iteration)
 
 
 def accumulate_alignment(
@@ -146,6 +156,21 @@ def accumulate_alignment(
                 matrix[BASE_IDX[base], offset] += 1
 
 
+
+def tie_break(winners: np.ndarray, theta_prev: str, slot: int, offset: int) -> str:
+    """Return the single winner, or pick one of several tied winners.
+
+    The pick is uniform over the tied nucleotides but deterministic: it hashes
+    the column coordinate (slot, insertion offset) and the current bases
+    around it, so the same input always gives the same output and no base is
+    favored, unlike the former lexicographic A/C/G/T order.
+    """
+    if len(winners) == 1:
+        return BASES[int(winners[0])]
+    context = theta_prev[max(0, slot - 10):slot + 10]
+    digest = hashlib.blake2b(f"{slot}:{offset}:{context}".encode(), digest_size=8).digest()
+    return BASES[int(winners[int.from_bytes(digest, "big") % len(winners)])]
+
 def build_theta(theta_prev: str, counts: CombinedAlignmentCounts, w: float) -> str:
     n = len(theta_prev)
     reference_depths = counts.reference_depths()
@@ -165,8 +190,10 @@ def build_theta(theta_prev: str, counts: CombinedAlignmentCounts, w: float) -> s
                 gap_count = insertion_depth - int(nucleotide_counts.sum())
                 max_count = int(nucleotide_counts.max())
                 winners = np.flatnonzero(nucleotide_counts == max_count)
-                if 2 * gap_count <= insertion_depth and len(winners) == 1:
-                    output.append(BASES[int(winners[0])])
+                # An insertion has no prior base, so a nucleotide tie is
+                # broken among the tied winners by tie_break.
+                if 2 * gap_count <= insertion_depth:
+                    output.append(tie_break(winners, theta_prev, slot, offset + 1))
 
         if slot == n:
             continue
@@ -179,6 +206,13 @@ def build_theta(theta_prev: str, counts: CombinedAlignmentCounts, w: float) -> s
         nucleotide_counts = counts.reference[: len(BASES), slot]
         max_count = int(nucleotide_counts.max())
         winners = np.flatnonzero(nucleotide_counts == max_count)
-        output.append(BASES[int(winners[0])] if len(winners) == 1 else theta_prev[slot])
+        previous_base = theta_prev[slot]
+        # A unique plurality updates the column. A tie that includes the
+        # current base keeps it (the current sequence acts as the prior);
+        # any other tie is broken among the tied winners by tie_break.
+        if len(winners) > 1 and SYMBOL_IDX.get(previous_base, -1) in winners:
+            output.append(previous_base)
+        else:
+            output.append(tie_break(winners, theta_prev, slot, 0))
 
     return "".join(output)

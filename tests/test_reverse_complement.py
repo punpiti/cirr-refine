@@ -9,8 +9,8 @@ from __future__ import annotations
 import random
 import unittest
 
-from asem_refine.align import align_local, reverse_complement
-from asem_refine.estep import build_align_read_fn
+from cirr_refine.align import align_local, reverse_complement
+from cirr_refine.estep import build_align_read_fn
 
 
 def _rand_seq(n: int, rng: random.Random) -> str:
@@ -27,9 +27,9 @@ class ReverseComplementTests(unittest.TestCase):
         self.assertEqual(reverse_complement(reverse_complement(seq)), seq)
         self.assertEqual(reverse_complement("ACGT"), "ACGT")
 
-    def test_align_local_finds_reverse_strand_read_by_default(self) -> None:
+    def test_align_local_finds_reverse_strand_read_when_requested(self) -> None:
         rev_read = reverse_complement(self.ref[900:1050])
-        aln = align_local(rev_read, self.ref)
+        aln = align_local(rev_read, self.ref, try_reverse_complement=True)
         self.assertIsNotNone(aln)
         assert aln is not None
         self.assertEqual(aln.ref_start, 900)

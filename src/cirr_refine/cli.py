@@ -1,8 +1,8 @@
-"""Command-line entry point: asem-refine --reference REF --reads READS [...]
+"""Command-line entry point: cirr-refine --reference REF --reads READS [...]
 
-  asem-refine --reference ref.fasta --reads reads.fastq --output theta.fasta
-  asem-refine --reference NC_012920.1 --reads reads.fastq -o theta.fasta
-  asem-refine -c config.txt          # NOVOPlasty-style config file
+  cirr-refine --reference ref.fasta --reads reads.fastq --output theta.fasta
+  cirr-refine --reference NC_012920.1 --reads reads.fastq -o theta.fasta
+  cirr-refine -c config.txt          # NOVOPlasty-style config file
 
 --reference accepts either a local FASTA path or an NCBI nucleotide
 accession (e.g. NC_012920.1), fetched and cached automatically. --reads
@@ -12,23 +12,25 @@ accepts one or more FASTA/FASTQ files (plain or .gz).
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import sys
 import time
 
 from . import __version__
-from .estep import build_align_read_fn, run_asem
-from .hybrid import run_asem_hybrid_loop
+from .estep import build_align_read_fn, run_cirr
+from .hybrid import run_cirr_hybrid_loop
 from .ncbi import resolve_reference
 from .novoplasty_config import parse_config
 from .seqio import read_fasta, read_reads, write_fasta
 
-DEFAULT_CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "asem-refine", "ncbi")
+DEFAULT_CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "cirr-refine", "ncbi")
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="asem-refine",
+        prog="cirr-refine",
         description=(
             "Estimate a sample-specific reference sequence from low-depth "
             "short reads and a (possibly divergent) starting reference."
@@ -59,6 +61,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output FASTA path for the refined reference (default: <project-name>.theta.fasta, or theta.fasta).",
     )
     p.add_argument(
+        "--history-json", help="Write resolved settings, input/output hashes and per-iteration history to this JSON file.",
+    )
+    p.add_argument(
         "--cache-dir", default=DEFAULT_CACHE_DIR,
         help=f"Where to cache NCBI-fetched references (default: {DEFAULT_CACHE_DIR}).",
     )
@@ -70,8 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     algo.add_argument("--no-hybrid", dest="hybrid", action="store_false")
     algo.add_argument(
-        "--recursive", dest="recursive", action="store_true", default=True,
-        help="Enable recursive partial alignment for reads clipped by a structural breakpoint (default: on).",
+        "--recursive", dest="recursive", action="store_true", default=False,
+        help="Enable recursive partial alignment for clipped read fragments (default: off; the main CIRR/Hybrid research configuration is non-recursive).",
     )
     algo.add_argument("--no-recursive", dest="recursive", action="store_false")
     algo.add_argument(
@@ -86,8 +91,8 @@ def build_parser() -> argparse.ArgumentParser:
     algo.add_argument("--w", type=float, default=0.1, help="M-step minimum-confidence weight (default: 0.1).")
     algo.add_argument("--max-iterations", type=int, default=6, help="Maximum EM iterations (default: 6).")
     algo.add_argument("--min-leftover-len", type=int, default=30, help="Minimum flank length for recursive re-alignment (default: 30).")
-    algo.add_argument("--contig-tau", type=float, default=0.25, help="Hybrid: contig-anchor identity threshold (default: 0.25).")
-    algo.add_argument("--min-anchor-len", type=int, default=300, help="Hybrid: minimum aligned contig-anchor length (default: 300).")
+    algo.add_argument("--contig-tau", type=float, default=0.25, help="Hybrid: contig-anchor score threshold scaled by aligned query length and match score (default: 0.25).")
+    algo.add_argument("--min-anchor-len", type=int, default=300, help="Hybrid: minimum aligned query length for anchoring and minimum zero-depth interval length (default: 300).")
     algo.add_argument("--min-overlap", type=int, default=20, help="Hybrid: minimum read-read overlap to merge (default: 20).")
     algo.add_argument(
         "--boundary-flank", type=int, default=150,
@@ -153,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
         align_read_fn = build_align_read_fn(
             args.tau, args.recursive, args.min_leftover_len, args.try_reverse_complement
         )
-        result = run_asem_hybrid_loop(
+        result = run_cirr_hybrid_loop(
             theta_init=ref_seq,
             reads=reads,
             align_read_fn=align_read_fn,
@@ -166,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
             n_workers=args.threads,
         )
     else:
-        result = run_asem(
+        result = run_cirr(
             theta_init=ref_seq,
             reads=reads,
             tau=args.tau,
@@ -191,8 +196,28 @@ def main(argv: list[str] | None = None) -> int:
             )
         print(f"done in {elapsed:.1f}s, {len(result.history)} iterations", file=sys.stderr)
 
-    out_header = f"{ref_header} [refined by asem-refine v{__version__}]"
+    out_header = f"{ref_header} [refined by cirr-refine v{__version__}]"
     write_fasta(args.output, out_header, result.theta)
+    if args.history_json:
+        digest = lambda sequence: hashlib.sha256(sequence.encode()).hexdigest()
+        report = {
+            "version": __version__,
+            "method": "CIRR-Hybrid" if args.hybrid else ("CIRR-recursive" if args.recursive else "CIRR"),
+            "parameters": {key: getattr(args, key) for key in (
+                "hybrid", "recursive", "try_reverse_complement", "tau", "w",
+                "max_iterations", "min_leftover_len", "contig_tau", "min_anchor_len",
+                "min_overlap", "boundary_flank", "threads",
+            )},
+            "reference_sha256": digest(ref_seq),
+            "reads_sha256": digest("\n".join(reads)),
+            "theta_sha256": digest(result.theta),
+            "theta_len": len(result.theta),
+            "history": [vars(stats) for stats in result.history],
+            "iteration_theta_sha256": [digest(theta) for theta in result.theta_by_iteration],
+        }
+        with open(args.history_json, "w") as handle:
+            json.dump(report, handle, indent=2)
+            handle.write("\n")
     if not args.quiet:
         print(f"wrote {len(result.theta)}bp -> {args.output}", file=sys.stderr)
     return 0

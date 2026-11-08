@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import unittest
 
-from asem_refine.align import LocalAlignment
-from asem_refine.core import CombinedAlignmentCounts, accumulate_alignment, build_theta
+from cirr_refine.align import LocalAlignment
+from cirr_refine.core import CombinedAlignmentCounts, accumulate_alignment, build_theta
 
 
 def aln(ref_aligned: str, read_aligned: str) -> LocalAlignment:
@@ -53,18 +53,30 @@ class IndelConsensusTests(unittest.TestCase):
             aln("ACGT", "ACCT"),
             aln("ACGT", "ACTT"),
         ]
-        self.assertEqual(consensus("ACGT", alignments), "ACGT")
+        # The column is kept (not deleted); A, C, and T tie and G is not among
+        # them, so one of the tied nucleotides is chosen.
+        result = consensus("ACGT", alignments)
+        self.assertEqual(len(result), 4)
+        self.assertIn(result[2], "ACT")
 
-    def test_tied_reference_column_retains_previous_base(self) -> None:
-        self.assertEqual(
-            consensus("C", [aln("C", "A"), aln("C", "T")]),
-            "C",
-        )
+    def test_tie_including_current_base_keeps_it(self) -> None:
+        self.assertEqual(consensus("C", [aln("C", "C"), aln("C", "A")]), "C")
 
-    def test_tied_candidate_insertion_is_omitted(self) -> None:
+    def test_tie_excluding_current_base_picks_a_tied_winner(self) -> None:
+        result = consensus("C", [aln("C", "A"), aln("C", "T")])
+        self.assertIn(result, {"A", "T"})
+        self.assertEqual(result, consensus("C", [aln("C", "T"), aln("C", "A")]))
+
+    def test_tied_candidate_insertion_picks_a_tied_winner(self) -> None:
         insert_a = aln("A-C", "AAC")
         insert_t = aln("A-C", "ATC")
-        self.assertEqual(consensus("AC", [insert_a, insert_t]), "AC")
+        self.assertIn(consensus("AC", [insert_a, insert_t]), {"AAC", "ATC"})
+
+    def test_tie_break_is_not_biased_to_one_base(self) -> None:
+        # Same tie, different neighboring bases: both tied nucleotides must occur.
+        picks = [consensus("C" + "ACGT"[k % 4] * (k % 9 + 1), [aln("C", "A"), aln("C", "G")])[0]
+                 for k in range(40)]
+        self.assertEqual(set(picks), {"A", "G"})
 
 
 if __name__ == "__main__":

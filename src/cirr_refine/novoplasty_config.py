@@ -1,6 +1,6 @@
 """Parser for NOVOPlasty-style config.txt files.
 
-Not every NOVOPlasty option applies to ASEM-Hybrid -- NOVOPlasty is a
+Not every NOVOPlasty option applies to CIRR-Hybrid -- NOVOPlasty is a
 seed-and-extend de novo assembler (Genome Range, K-mer, Chloroplast
 sequence, Heteroplasmy section, ... only make sense for that algorithm) --
 but a config.txt from an existing NOVOPlasty run typically already has
