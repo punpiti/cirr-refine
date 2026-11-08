@@ -2,6 +2,7 @@
 
 Version 0.5.0 packages the computational engine from the strand-aware research
 snapshot used by the accepted same-snapshot controls on 8 November 2026.
+Version 0.5.1 keeps that engine unchanged and adds TSV output and expanded help.
 The CLI handles input files, configuration and output; the refinement engine
 performs placement, consensus, assembly and contig admission.
 

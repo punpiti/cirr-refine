@@ -12,6 +12,7 @@ accepts one or more FASTA/FASTQ files (plain or .gz).
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -32,8 +33,20 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="cirr-refine",
         description=(
-            "Estimate a sample-specific reference sequence from low-depth "
-            "short reads and a (possibly divergent) starting reference."
+            "Refine a mitochondrial starting reference from low-depth short reads. "
+            "Write the learned sequence as a single-record FASTA."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  cirr-refine -r ref.fasta --reads reads.fastq.gz -o refined.fasta\n"
+            "  cirr-refine -r ref.fasta --reads R1.fastq.gz R2.fastq.gz -o refined.fasta\n"
+            "  cirr-refine -r ref.fasta --reads reads.fastq --no-hybrid -o cirr.fasta\n"
+            "  cirr-refine -c config.txt --history-json run.json --history-tsv iterations.tsv\n\n"
+            "Outputs: FASTA sequence; optional CIRR JSON run report (schema_version 1);\n"
+            "optional tab-separated per-iteration table with a header row. Progress goes to stderr.\n"
+            "Defaults: Hybrid on, recursive placement off, read strand search on.\n"
+            "Both mate files are read as individual sequences; pairing is not used."
         ),
     )
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -58,7 +71,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "-o", "--output",
-        help="Output FASTA path for the refined reference (default: <project-name>.theta.fasta, or theta.fasta).",
+        help="Output single-record FASTA path for the refined reference (default: <project-name>.theta.fasta, or theta.fasta).",
+    )
+    p.add_argument(
+        "--history-tsv", help="Write a headered tab-separated iteration table for spreadsheets, pandas or R.",
     )
     p.add_argument(
         "--history-json", help="Write resolved settings, input/output hashes and per-iteration history to this JSON file.",
@@ -201,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.history_json:
         digest = lambda sequence: hashlib.sha256(sequence.encode()).hexdigest()
         report = {
+            "schema_version": 1,
             "version": __version__,
             "method": "CIRR-Hybrid" if args.hybrid else ("CIRR-recursive" if args.recursive else "CIRR"),
             "parameters": {key: getattr(args, key) for key in (
@@ -218,6 +235,17 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.history_json, "w") as handle:
             json.dump(report, handle, indent=2)
             handle.write("\n")
+    if args.history_tsv:
+        columns = ["iteration", "n_placed", "n_unplaced", "theta_changed",
+                   "n_boundary_reads", "n_contigs", "n_contigs_anchored",
+                   "theta_length", "theta_sha256"]
+        with open(args.history_tsv, "w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns, delimiter="\t", lineterminator="\n", extrasaction="ignore")
+            writer.writeheader()
+            for stats, theta in zip(result.history, result.theta_by_iteration):
+                writer.writerow({**vars(stats), "theta_changed": str(stats.theta_changed).lower(),
+                                 "theta_length": len(theta),
+                                 "theta_sha256": hashlib.sha256(theta.encode()).hexdigest()})
     if not args.quiet:
         print(f"wrote {len(result.theta)}bp -> {args.output}", file=sys.stderr)
     return 0

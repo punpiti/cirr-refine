@@ -14,7 +14,7 @@ The Python package provides three configurations:
 - **CIRR-Hybrid** adds overlap assembly and contig admission to help refine
   divergent regions that ordinary read placement leaves uncovered.
 
-Source version: **0.5.0**. This version packages the hash-pinned research
+Source version: **0.5.1**. This version packages the hash-pinned research
 engine used for the accepted strand-aware experiments, with CIRR names,
 deterministic consensus ties and strand-aware Hybrid assembly. See [CHANGELOG.md](CHANGELOG.md) for changes from the archived
 implementation.
@@ -58,6 +58,31 @@ progress is written to standard error; `--quiet` suppresses it.
 Use `--history-json run.json` to save resolved algorithm settings, input and
 output hashes, per-iteration counts and per-iteration sequence hashes.
 Run `cirr-refine --help` for all options.
+
+## Output formats and interoperability
+
+The learned sequence is a standard single-record FASTA file, readable by
+sequence tools that accept FASTA. It contains the refined sequence and a
+version annotation in its header. It does not contain a read alignment or
+variant-call dataset.
+
+```bash
+cirr-refine -r ref.fasta --reads reads.fastq.gz -o refined.fasta \
+  --history-json run.json --history-tsv iterations.tsv
+```
+
+`iterations.tsv` is a tab-separated table with a header and one row per
+iteration. It includes placed/unplaced counts, applicable Hybrid counts,
+sequence length and sequence SHA-256. Missing Hybrid fields are empty in CIRR
+mode; `theta_changed` is `true` or `false`. It can be read with
+`pandas.read_csv("iterations.tsv", sep="\t")` or R's
+`read.delim("iterations.tsv")`. The JSON report is a CIRR diagnostic format
+with `schema_version: 1`, resolved settings and input/output hashes.
+Progress messages go to stderr and are not mixed into these files.
+
+`cirr-refine --help` and `cirr-refine -h` list input/output formats, defaults
+and usage examples. They work without input files or network access and do
+not start refinement. `cirr-refine --version` reports the installed version.
 
 ## Choosing a configuration
 
@@ -155,7 +180,7 @@ release. Later manuscript experiments are not all included in v1.5.0.
 The [v0.4.1 implementation archive](https://doi.org/10.5281/zenodo.23049057)
 records an earlier independently packaged implementation. Those archived bytes
 and their original names remain historical records. The DOI does not identify
-the current 0.5.0 source. Record the installed version and source commit when
+the current source. Record the installed version and source commit when
 reporting results from this package.
 
 ## Development

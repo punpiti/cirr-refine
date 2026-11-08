@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 — 2026-11-08
+
+- Expand installed `--help` with formats, defaults and runnable examples.
+- Keep learned sequences in standard FASTA; add optional headered
+  `--history-tsv` output for pandas, R and spreadsheet readers.
+- Version the diagnostic JSON schema and test no-input help/version paths,
+  error exits, TSV parsing and unchanged sequence results.
+- Keep the pinned computational engine unchanged.
+
 ## 0.5.0 — 2026-11-08
 
 - Adopt CIRR across the distribution name (`cirr-refine`), command, Python
