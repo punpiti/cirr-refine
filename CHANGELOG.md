@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.3 — 2026-11-15
+
+- Add `--outdir results` to create a FASTA sequence, iteration TSV, and JSON run report together.
+- Keep existing output files unless `--force` is supplied; protect input files even through hard links or symbolic links.
+- Resolve configuration-file paths relative to the configuration file, independent of the working directory.
+- Reject ambiguous combined-plus-mate configuration inputs and duplicate read-file paths.
+- Accept uppercase gzip filename extensions and document the FASTA/FASTQ workflow for biological users.
+- Retain the v0.5.1 computational engine, scientific defaults, and output schema.
+
+## 0.5.2 — 2026-11-12
+
+- Validate FASTA identifiers, nonempty sequences, and the IUPAC DNA alphabet.
+- Validate complete FASTQ records and quality lengths; support wrapped and gzip FASTQ.
+- Reject invalid algorithm settings and collisions between input/output/report paths.
+- Report input, filesystem, and download failures through concise CLI errors.
+- Include an offline example with an expected sequence and a result checker.
+- Retain the v0.5.1 computational engine and defaults.
+
+
 ## 0.5.1 — 2026-11-08
 
 - Expand installed `--help` with formats, defaults and runnable examples.

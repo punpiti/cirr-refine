@@ -34,6 +34,7 @@ class NovoplastyConfig:
     reference: str | None = None
     reads: list[str] | None = None
     output_path: str | None = None
+    mixed_read_fields: bool = False
 
 
 def parse_config(path: str) -> NovoplastyConfig:
@@ -65,4 +66,5 @@ def parse_config(path: str) -> NovoplastyConfig:
         reference=reference,
         reads=reads or None,
         output_path=values.get("output path") or None,
+        mixed_read_fields="combined reads" in values and any(key in values for key in ("forward reads", "reverse reads")),
     )

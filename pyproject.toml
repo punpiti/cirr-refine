@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cirr-refine"
-version = "0.5.1"
+version = "0.5.3"
 description = "Sample-specific reference sequence estimation from low-depth short reads and a divergent starting reference (CIRR / CIRR-Hybrid)."
 readme = "README.md"
 license = { text = "MIT" }

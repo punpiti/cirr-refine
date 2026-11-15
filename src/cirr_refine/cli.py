@@ -15,6 +15,9 @@ import argparse
 import csv
 import hashlib
 import json
+import math
+from pathlib import Path
+from requests import RequestException
 import os
 import sys
 import time
@@ -22,7 +25,7 @@ import time
 from . import __version__
 from .estep import build_align_read_fn, run_cirr
 from .hybrid import run_cirr_hybrid_loop
-from .ncbi import resolve_reference
+from .ncbi import looks_like_accession, resolve_reference
 from .novoplasty_config import parse_config
 from .seqio import read_fasta, read_reads, write_fasta
 
@@ -39,6 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
+            "  cirr-refine -r ref.fasta --reads reads.fastq.gz --outdir results\n"
             "  cirr-refine -r ref.fasta --reads reads.fastq.gz -o refined.fasta\n"
             "  cirr-refine -r ref.fasta --reads R1.fastq.gz R2.fastq.gz -o refined.fasta\n"
             "  cirr-refine -r ref.fasta --reads reads.fastq --no-hybrid -o cirr.fasta\n"
@@ -79,6 +83,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--history-json", help="Write resolved settings, input/output hashes and per-iteration history to this JSON file.",
     )
+    p.add_argument(
+        "--outdir", help="Create a result folder with refined.fasta, iterations.tsv and run.json. Explicit output/report paths override these defaults.",
+    )
+    p.add_argument("--force", action="store_true", help="Replace existing output/report files; input files are always protected.")
     p.add_argument(
         "--cache-dir", default=DEFAULT_CACHE_DIR,
         help=f"Where to cache NCBI-fetched references (default: {DEFAULT_CACHE_DIR}).",
@@ -127,27 +135,43 @@ def _apply_config_defaults(args: argparse.Namespace) -> None:
     cfg = parse_config(args.config)
     config_dir = os.path.dirname(os.path.abspath(args.config))
 
-    def _resolve(rel: str | None) -> str | None:
-        if rel is None or os.path.isabs(rel) or os.path.exists(rel):
+    def _resolve(rel: str | None, *, reference: bool = False) -> str | None:
+        if rel is None or os.path.isabs(rel):
             return rel
         candidate = os.path.join(config_dir, rel)
-        return candidate if os.path.exists(candidate) else rel
+        if reference and looks_like_accession(rel) and not os.path.exists(candidate):
+            return rel
+        return candidate
 
     if args.reference is None and cfg.reference:
-        args.reference = _resolve(cfg.reference)
+        args.reference = _resolve(cfg.reference, reference=True)
     if args.reads is None and cfg.reads:
+        if cfg.mixed_read_fields:
+            raise ValueError("config specifies both Combined reads and Forward/Reverse reads; choose one layout, or supply --reads explicitly")
         args.reads = [_resolve(r) for r in cfg.reads]
     if args.project_name is None and cfg.project_name:
         args.project_name = cfg.project_name
-    if args.output is None and cfg.output_path and args.project_name:
-        args.output = os.path.join(cfg.output_path, f"{args.project_name}.theta.fasta")
+    if args.output is None and not args.outdir and cfg.output_path and args.project_name:
+        args.output = os.path.join(_resolve(cfg.output_path), f"{args.project_name}.theta.fasta")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
+def _same_file(left: Path, right: Path) -> bool:
+    return left.resolve() == right.resolve() or (
+        left.exists() and right.exists() and os.path.samefile(left, right)
+    )
 
+
+def _run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     _apply_config_defaults(args)
+    result_dir = Path(args.outdir).resolve() if args.outdir else None
+    if result_dir is not None:
+        if args.output is None:
+            name = f"{args.project_name}.theta.fasta" if args.project_name else "refined.fasta"
+            args.output = str(result_dir / name)
+        if args.history_tsv is None:
+            args.history_tsv = str(result_dir / "iterations.tsv")
+        if args.history_json is None:
+            args.history_json = str(result_dir / "run.json")
     if args.output is None and args.project_name:
         args.output = f"{args.project_name}.theta.fasta"
 
@@ -158,7 +182,35 @@ def main(argv: list[str] | None = None) -> int:
     if not args.output:
         args.output = "theta.fasta"
 
+    for name in ('tau', 'w', 'contig_tau'):
+        value = getattr(args, name)
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            parser.error(f"--{name.replace('_', '-')} must be between 0 and 1")
+    for name in ('threads', 'max_iterations', 'min_leftover_len', 'min_anchor_len', 'min_overlap'):
+        if getattr(args, name) < 1:
+            parser.error(f"--{name.replace('_', '-')} must be a positive integer")
+    if args.boundary_flank < 0:
+        parser.error("--boundary-flank must be zero or greater")
+    output_paths = [Path(p).resolve() for p in (args.output, args.history_json, args.history_tsv) if p]
+    input_paths = [Path(p).resolve() for p in [args.reference, *args.reads, *([args.config] if args.config else [])]]
+    if any(_same_file(a, b) for i, a in enumerate(output_paths) for b in output_paths[i + 1:]) or any(
+        _same_file(a, b) for a in output_paths for b in input_paths
+    ):
+        parser.error("output and report paths must be distinct from each other and from input files")
+    read_paths = [Path(p) for p in args.reads]
+    if any(_same_file(a, b) for i, a in enumerate(read_paths) for b in read_paths[i + 1:]):
+        parser.error("the same read file is listed more than once; list each input file once")
+    for path in output_paths:
+        if path.exists() and not path.is_file():
+            parser.error(f"output path is not a regular file: {path}")
+        if path.exists() and not args.force:
+            parser.error(f"output already exists: {path}; choose a new name or use --force")
+        if not path.parent.is_dir() and path.parent != result_dir:
+            parser.error(f"output directory does not exist: {path.parent}")
+
     ref_path = resolve_reference(args.reference, args.cache_dir)
+    if any(_same_file(path, Path(ref_path)) for path in output_paths):
+        parser.error("output and report paths must be distinct from the resolved reference file")
     ref_header, ref_seq = read_fasta(ref_path)
     if not args.quiet:
         print(f"reference: {ref_header} ({len(ref_seq)}bp) [{ref_path}]", file=sys.stderr)
@@ -166,6 +218,8 @@ def main(argv: list[str] | None = None) -> int:
     reads = read_reads(args.reads)
     if not reads:
         parser.error(f"no reads loaded from {args.reads}")
+    if result_dir is not None:
+        result_dir.mkdir(parents=True, exist_ok=True)
     if not args.quiet:
         print(f"reads: {len(reads)} from {args.reads}", file=sys.stderr)
 
@@ -249,6 +303,16 @@ def main(argv: list[str] | None = None) -> int:
     if not args.quiet:
         print(f"wrote {len(result.theta)}bp -> {args.output}", file=sys.stderr)
     return 0
+
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return _run(args, parser)
+    except (OSError, ValueError, EOFError, RequestException) as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

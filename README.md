@@ -14,25 +14,92 @@ The Python package provides three configurations:
 - **CIRR-Hybrid** adds overlap assembly and contig admission to help refine
   divergent regions that ordinary read placement leaves uncovered.
 
-Source version: **0.5.1**. This version packages the hash-pinned research
-engine used for the accepted strand-aware experiments, with CIRR names,
-deterministic consensus ties and strand-aware Hybrid assembly. See [CHANGELOG.md](CHANGELOG.md) for changes from the archived
-implementation.
+CIRR provides a command-line tool and Python API for reference refinement.
+The default command runs CIRR-Hybrid, accepts local FASTA/FASTQ reads, and
+writes a refined FASTA sequence. Optional TSV and JSON reports record each
+iteration and the settings used. Python 3.10 or newer is required; the software
+is available under the MIT license.
+
+Version **0.5.3** adds a result-folder workflow and safer file selection while
+retaining the computational engine verified against the research results.
+See [CHANGELOG.md](CHANGELOG.md) and [engine verification](docs/ENGINE_PARITY.md).
 
 ## Installation
 
-Python 3.10 or newer is required. Install from the current source branch:
+Download the wheel or source archive from the [v0.5.3 release](https://github.com/punpiti/cirr-refine/releases/tag/v0.5.3). Install the supplied wheel, or install from an extracted source distribution:
 
 ```bash
-python -m pip install git+https://github.com/punpiti/cirr-refine.git
+python -m pip install cirr_refine-0.5.3-py3-none-any.whl
+# Alternatively, from the source distribution directory:
+python -m pip install .
 cirr-refine --version
+cirr-refine --help
 ```
+
+For the public implementation cited in the manuscript, install its fixed commit:
+
+```bash
+python -m pip install 'git+https://github.com/punpiti/cirr-refine.git@4fe5fcd4d82af95642e6b30a6f2c693b33e0b01d'
+```
+
+That commit installs v0.5.1. The v0.5.3 release adds input validation,
+the worked example, and the result-folder workflow below; its sequence-refinement
+engine and defaults are unchanged. The earlier v0.4.1 DOI archive remains a historical implementation; use the fixed
+commit above when reproducing the public implementation cited in the manuscript.
 
 Dependencies are NumPy, parasail and requests. The command is `cirr-refine`,
 and the importable Python module is `cirr_refine`. Module execution is also
 available as `python -m cirr_refine`.
 
+## Try the offline example
+
+The source distribution includes [examples/quickstart](examples/quickstart/README.md):
+a small starting reference, simulated reads, and the expected refined sequence.
+From the source distribution directory:
+
+```bash
+cirr-refine -r examples/quickstart/reference.fasta \
+  --reads examples/quickstart/reads.fastq --outdir example-results
+python examples/quickstart/check_result.py example-results/refined.fasta
+```
+
+The check prints `PASS` when the nucleotide sequence matches the expected result.
+This example uses local files and requires no sequence download.
+
 ## Quick start
+
+For a typical sample, create all result files with one command:
+
+```bash
+cirr-refine -r reference.fasta --reads sample_R1.fastq.gz sample_R2.fastq.gz --outdir sample-results
+```
+
+The two mate files contribute individual sequences; CIRR does not use insert
+sizes or mate relationships. Use target-enriched mitochondrial reads: the
+reported evaluation does not establish performance on arbitrary whole-genome
+or contaminated mixtures. See the [guide for biological users](docs/BIOLOGY_QUICKSTART.md).
+
+The new folder contains:
+
+| File | Content | How to use it |
+| --- | --- | --- |
+| `refined.fasta` | One refined nucleotide sequence | Open in a FASTA-compatible sequence viewer or use as sequence input downstream |
+| `iterations.tsv` | One row per refinement iteration, with column names | Import into Excel as tab-delimited text, or read with R/Python |
+| `run.json` | Resolved settings, input/output hashes and iteration details | Keep with the run for reproducibility; CIRR diagnostic schema version 1 |
+
+Existing results are protected. Choose a new folder for a new sample, or use
+`--force` to intentionally replace output files. Input files remain protected.
+Explicit `-o`, `--history-tsv`, and `--history-json` paths override the corresponding
+`--outdir` defaults; explicit relative paths are relative to the working directory.
+
+### Choosing the starting reference
+
+A starting reference is required; there is no universal default genome. Select
+a mitochondrial reference appropriate to the sample's known species or taxonomic
+group, and record its accession/version or keep the original FASTA file. A default
+human reference could silently be inappropriate for another organism. CIRR does
+not identify the organism or automatically select a reference from the reads.
+You can supply a local FASTA file or an NCBI nucleotide accession.
 
 ```bash
 # Refine from a local reference and reads
@@ -48,8 +115,13 @@ cirr-refine --reference ref.fasta --reads reads_R1.fastq.gz reads_R2.fastq.gz -o
 cirr-refine -c config.txt
 ```
 
-References must be a local FASTA file or a recognizable NCBI nucleotide
+References must contain exactly one nonempty FASTA record, or be a recognizable NCBI nucleotide
 accession. Read files may be FASTA or FASTQ, with optional gzip compression.
+Nucleotides may use the IUPAC DNA alphabet. FASTQ quality strings must match
+sequence lengths; qualities are checked and then discarded because refinement
+uses sequence evidence without quality weighting. Wrapped FASTQ records are
+supported. Invalid input or settings produce an error and a nonzero exit code.
+Choose output/report paths distinct from the inputs and from each other.
 Downloaded references are cached in `~/.cache/cirr-refine/ncbi/`.
 Use `--cache-dir` to choose another location or reuse an existing cache.
 
@@ -169,6 +241,13 @@ Explicit command-line arguments take precedence. Mate relationships are not
 used. NOVOPlasty-specific assembly settings, such as k-mer and genome-range
 options, are ignored.
 
+Relative reference/read paths and `Output path` in the configuration are resolved
+against the configuration file's directory. Choose either `Combined reads` or
+`Forward reads`/`Reverse reads`; specifying both is rejected to avoid loading the
+same data twice. Listing the same read file twice is also rejected. Use
+`--outdir results` to create a result folder, overriding the configuration's
+output directory, or create the configured output directory before running.
+
 ## Research software and citations
 
 The [benchmark repository](https://github.com/punpiti/cirr-refine-benchmarks)
@@ -183,7 +262,7 @@ and their original names remain historical records. The DOI does not identify
 the current source. Record the installed version and source commit when
 reporting results from this package.
 
-## Development
+## Verification and contributing
 
 ```bash
 python -m pip install -e '.[test]'
