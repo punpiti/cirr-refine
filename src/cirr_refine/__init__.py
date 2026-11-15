@@ -14,7 +14,7 @@ from .hybrid import run_cirr_hybrid_loop
 from .ncbi import resolve_reference
 from .seqio import read_fasta, read_reads, write_fasta
 
-__version__ = "0.5.4"
+__version__ = "0.5.5"
 
 __all__ = [
     "__version__",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5 — 2026-11-15
+
+- Keep scientific supporting material with the journal and remove links to the private benchmark repository.
+- Distribute software, synthetic examples and tests without real-experiment verification records.
+- Retain the refinement engine, defaults and file-handling behavior.
+
 ## 0.5.4 — 2026-11-15
 
 - Present `-c/--config` as an ordinary CIRR option, without a dedicated comparator section.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cirr-refine"
-version = "0.5.4"
+version = "0.5.5"
 description = "Sample-specific reference sequence estimation from low-depth short reads and a divergent starting reference (CIRR / CIRR-Hybrid)."
 readme = "README.md"
 license = { text = "MIT" }
@@ -25,7 +25,6 @@ dependencies = [
 Homepage = "https://github.com/punpiti/cirr-refine"
 Repository = "https://github.com/punpiti/cirr-refine"
 Issues = "https://github.com/punpiti/cirr-refine/issues"
-Benchmarks = "https://github.com/punpiti/cirr-refine-benchmarks"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]

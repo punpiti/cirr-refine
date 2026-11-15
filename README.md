@@ -26,32 +26,21 @@ writes a refined FASTA sequence. Optional TSV and JSON reports record each
 iteration and the settings used. Python 3.10 or newer is required; the software
 is available under the MIT license.
 
-Version **0.5.4** adds a result-folder workflow and safer file selection while
+Version **0.5.5** adds a result-folder workflow and safer file selection while
 retaining the computational engine verified against the research results.
 See [CHANGELOG.md](CHANGELOG.md) and [engine verification](docs/ENGINE_PARITY.md).
 
 ## Installation
 
-Download the wheel or source archive from the [v0.5.4 release](https://github.com/punpiti/cirr-refine/releases/tag/v0.5.4). Install the supplied wheel, or install from an extracted source distribution:
+Download the wheel or source archive from the [v0.5.5 release](https://github.com/punpiti/cirr-refine/releases/tag/v0.5.5). Install the supplied wheel, or install from an extracted source distribution:
 
 ```bash
-python -m pip install cirr_refine-0.5.4-py3-none-any.whl
+python -m pip install cirr_refine-0.5.5-py3-none-any.whl
 # Alternatively, from the source distribution directory:
 python -m pip install .
 cirr-refine --version
 cirr-refine --help
 ```
-
-For the public implementation cited in the manuscript, install its fixed commit:
-
-```bash
-python -m pip install 'git+https://github.com/punpiti/cirr-refine.git@4fe5fcd4d82af95642e6b30a6f2c693b33e0b01d'
-```
-
-That commit installs v0.5.1. The v0.5.4 release adds input validation,
-the worked example, and the result-folder workflow below; its sequence-refinement
-engine and defaults are unchanged. The earlier v0.4.1 DOI archive remains a historical implementation; use the fixed
-commit above when reproducing the public implementation cited in the manuscript.
 
 Dependencies are NumPy, parasail and requests. The command is `cirr-refine`,
 and the importable Python module is `cirr_refine`. Module execution is also
@@ -188,12 +177,10 @@ cirr-refine -r ref.fasta --reads reads.fastq --no-recursive -o hybrid.fasta
 ```
 
 These commands select method configurations. Exact reproduction of a paper
-table also requires its frozen implementation, inputs, parameters and
-evaluator, available from the [benchmark repository](https://github.com/punpiti/cirr-refine-benchmarks).
-The current engine follows the strand-aware snapshot. The original
-forward-only main-grid snapshot is also preserved in the benchmark archive.
-See [engine verification](docs/ENGINE_PARITY.md) for the source pins, checks
-and the limits of output-equivalence claims.
+table also depends on its tested implementation, inputs, settings and evaluator.
+The current package uses the strand-aware refinement engine. See
+[engine verification](docs/ENGINE_PARITY.md) for the packaged-source checks
+and their scope.
 
 | Option | Default | Role |
 | --- | --- | --- |
@@ -248,19 +235,13 @@ write_fasta("refined.fasta", header, result.theta)
 `run_cirr_hybrid_loop` exposes the Hybrid loop. Its `align_read_fn` argument
 can be constructed with `cirr_refine.estep.build_align_read_fn`.
 
-## Research software and citations
+## Scientific results and citations
 
-The [benchmark repository](https://github.com/punpiti/cirr-refine-benchmarks)
-contains frozen research code, accepted result files and reproduction
-instructions. Its [v1.5.0 archive](https://doi.org/10.5281/zenodo.23874553)
-contains the main-grid and strand-aware follow-up snapshots available at that
-release. Later manuscript experiments are not all included in v1.5.0.
-
-The [v0.4.1 implementation archive](https://doi.org/10.5281/zenodo.23049057)
-records an earlier independently packaged implementation. Those archived bytes
-and their original names remain historical records. The DOI does not identify
-the current source. Record the installed version and source commit when
-reporting results from this package.
+The article and its supplementary material provide the experimental settings,
+benchmark summaries and selected controls. Supporting material is supplied
+through the journal. This repository distributes the software, user documentation,
+synthetic example and regression tests. Record the installed software version
+and settings when reporting results obtained with CIRR.
 
 ## Verification and contributing
 
