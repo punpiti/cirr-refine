@@ -1,0 +1,895 @@
+{
+  "status": "passed",
+  "version": "0.5.0",
+  "interface": "Installed wheel console script cirr-refine; FASTA inputs; default non-recursive Hybrid or --no-hybrid for CIRR",
+  "selection": "One stable-hash pair per divergence tier; depths1,4,8;replicate0;both strict arms;selection independent of saved outcomes",
+  "source_manifest_sha256": "5c55bb33f745c8ef2fe79626b945907697b77bc5a3e9157717160c01c3230f32",
+  "accepted_plan_sha256": "7577caf3258ebf03dd6ac75f495539527b9dc469b95c8f7e9f608c224a3e88a8",
+  "jobs": 24,
+  "checks": [
+    "reference bytes hash",
+    "ordered reads hash",
+    "complete learned sequence hash and length",
+    "all recorded fields at every iteration"
+  ],
+  "limitations": "Bounded replay of 24 saved outcomes at1X/4X/8X,replicate0,four pairs. No full-grid package replay or claim of universal output equivalence to the separate original forward-only snapshot.",
+  "rows": [
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 1,
+        "divergence": "same-family",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Rhinopithecus_strykeri"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "6d0b328c08e25f52903e576a44d852e0972d0b3f5c50341730c00244e2d8cfa7",
+        "theta_sha256": "5df6d154842988f62f8a98face5698968573ad2819fc9d6b1b0ad8567a3d86e2",
+        "theta_len": 16526,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "5df6d154842988f62f8a98face5698968573ad2819fc9d6b1b0ad8567a3d86e2",
+      "history_match": true,
+      "iterations": 4,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 2.437
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 1,
+        "divergence": "same-family",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Rhinopithecus_strykeri"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "6d0b328c08e25f52903e576a44d852e0972d0b3f5c50341730c00244e2d8cfa7",
+        "theta_sha256": "3c1b5baeaf44c1ce4158d631a9f3891732edead06e98c35effaf21ee887c84f4",
+        "theta_len": 16531,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "3c1b5baeaf44c1ce4158d631a9f3891732edead06e98c35effaf21ee887c84f4",
+      "history_match": true,
+      "iterations": 4,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 3.148
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 4,
+        "divergence": "same-family",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Rhinopithecus_strykeri"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "e86a388e61d27d760ee125aaf3183686c718e8815c0eb4e588cb49a0f460be4c",
+        "theta_sha256": "d634169b8e52f31cfde48e277b676b9b67d27a6f30010f5d617765a5a48f81b9",
+        "theta_len": 16522,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "d634169b8e52f31cfde48e277b676b9b67d27a6f30010f5d617765a5a48f81b9",
+      "history_match": true,
+      "iterations": 6,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 12.095
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 4,
+        "divergence": "same-family",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Rhinopithecus_strykeri"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "e86a388e61d27d760ee125aaf3183686c718e8815c0eb4e588cb49a0f460be4c",
+        "theta_sha256": "c9f690024b5d28083afb1867fadc643c0492e6e3762b341122c4939aeccefd33",
+        "theta_len": 16550,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "c9f690024b5d28083afb1867fadc643c0492e6e3762b341122c4939aeccefd33",
+      "history_match": true,
+      "iterations": 4,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 8.685
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 8,
+        "divergence": "same-family",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Rhinopithecus_strykeri"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "d5a58a71407f4e5d068d51826c4ac5b019454ca530aff3d3a5d0a2e8be13d6d6",
+        "theta_sha256": "1a11e7b7521b12fda016d1d5779ab01ae31094a64dffb0b8c6fbd9757c01251f",
+        "theta_len": 16525,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "1a11e7b7521b12fda016d1d5779ab01ae31094a64dffb0b8c6fbd9757c01251f",
+      "history_match": true,
+      "iterations": 6,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 24.115
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 8,
+        "divergence": "same-family",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Rhinopithecus_strykeri"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "d5a58a71407f4e5d068d51826c4ac5b019454ca530aff3d3a5d0a2e8be13d6d6",
+        "theta_sha256": "54e887cb9e18bed80c5df8576b752d5257d3ffa0465938bd416df40ce3333915",
+        "theta_len": 16543,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "54e887cb9e18bed80c5df8576b752d5257d3ffa0465938bd416df40ce3333915",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 13.185
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 1,
+        "divergence": "different-order",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Sphaerias_blanfordi"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "1f9c7da698c71bbd174ff02a3290dbb7154096a0050a66c06d5c1a15b8c4582c",
+        "theta_sha256": "299093abb5c03c92e780deb9f4c603c116475a04e781d332776d9f4a43845aba",
+        "theta_len": 16543,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "299093abb5c03c92e780deb9f4c603c116475a04e781d332776d9f4a43845aba",
+      "history_match": true,
+      "iterations": 5,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 3.157
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 1,
+        "divergence": "different-order",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Sphaerias_blanfordi"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "1f9c7da698c71bbd174ff02a3290dbb7154096a0050a66c06d5c1a15b8c4582c",
+        "theta_sha256": "cefc833db22e431dcc20e05f02f45ecf917f6f58cecd4339dd224a3318102c96",
+        "theta_len": 16554,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "cefc833db22e431dcc20e05f02f45ecf917f6f58cecd4339dd224a3318102c96",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 3.016
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 4,
+        "divergence": "different-order",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Sphaerias_blanfordi"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "819c49f6c3e534a45345e06c5ff1bb2ec84c7e74aba8e4280eaf2f6fda080555",
+        "theta_sha256": "1f97c47b408f2a742bbe8b9c097d2616464f41e782b0d5b0986c06bcc517c2fa",
+        "theta_len": 16529,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "1f97c47b408f2a742bbe8b9c097d2616464f41e782b0d5b0986c06bcc517c2fa",
+      "history_match": true,
+      "iterations": 6,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 12.814
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 4,
+        "divergence": "different-order",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Sphaerias_blanfordi"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "819c49f6c3e534a45345e06c5ff1bb2ec84c7e74aba8e4280eaf2f6fda080555",
+        "theta_sha256": "63610ced8e4ea6e047bb84c225a67a071e087eae00ead4249dd2e4a8f72da1c3",
+        "theta_len": 16538,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "63610ced8e4ea6e047bb84c225a67a071e087eae00ead4249dd2e4a8f72da1c3",
+      "history_match": true,
+      "iterations": 4,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 10.218
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 8,
+        "divergence": "different-order",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Sphaerias_blanfordi"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "692e0f54c78e00aeb0ead64ffe612eeb0d572467a6d1bd7ba13114bdbc86de58",
+        "theta_sha256": "d099cd09b4f6ede1a17626820741e3752cc624a3c58bf3958ca4192762efbf6c",
+        "theta_len": 16537,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "d099cd09b4f6ede1a17626820741e3752cc624a3c58bf3958ca4192762efbf6c",
+      "history_match": true,
+      "iterations": 6,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 24.634
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 8,
+        "divergence": "different-order",
+        "orientation": "forward",
+        "reference": "Cercocebus_torquatus",
+        "replicate": 0,
+        "target": "Sphaerias_blanfordi"
+      },
+      "expected": {
+        "reference_sha256": "631996a80f01dda710adc44f1cb36a378961fae793d3b6087a0773bd5a89c0ba",
+        "reads_sha256": "692e0f54c78e00aeb0ead64ffe612eeb0d572467a6d1bd7ba13114bdbc86de58",
+        "theta_sha256": "5a98f9ff399d4a34ba1fdb9ad6fb7df1fa30a44194654a4d1d8b50b812785120",
+        "theta_len": 16509,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "5a98f9ff399d4a34ba1fdb9ad6fb7df1fa30a44194654a4d1d8b50b812785120",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 14.509
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 1,
+        "divergence": "same-order",
+        "orientation": "forward",
+        "reference": "Pygathrix_cinerea",
+        "replicate": 0,
+        "target": "Lagothrix_lagotricha"
+      },
+      "expected": {
+        "reference_sha256": "6b29eb43cf250feff7e6a04f0c8787a16352360aa3317fc0ea6ebb532a6a8ceb",
+        "reads_sha256": "c8be814a099bb1621be877e2449be9aa03721f6bdd13ff6ab653386fd62e2cd0",
+        "theta_sha256": "3b31d4bb46406038f3d38383e0024cd5a52f097b98e65e8a0985f7aa4cefae0a",
+        "theta_len": 16542,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "3b31d4bb46406038f3d38383e0024cd5a52f097b98e65e8a0985f7aa4cefae0a",
+      "history_match": true,
+      "iterations": 5,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 3.26
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 1,
+        "divergence": "same-order",
+        "orientation": "forward",
+        "reference": "Pygathrix_cinerea",
+        "replicate": 0,
+        "target": "Lagothrix_lagotricha"
+      },
+      "expected": {
+        "reference_sha256": "6b29eb43cf250feff7e6a04f0c8787a16352360aa3317fc0ea6ebb532a6a8ceb",
+        "reads_sha256": "c8be814a099bb1621be877e2449be9aa03721f6bdd13ff6ab653386fd62e2cd0",
+        "theta_sha256": "d9c1b73ca5ae4314b1e2d8d2ce1e24551fb7f996b7ee8fbb017c87920570787d",
+        "theta_len": 16536,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "d9c1b73ca5ae4314b1e2d8d2ce1e24551fb7f996b7ee8fbb017c87920570787d",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 3.187
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 4,
+        "divergence": "same-order",
+        "orientation": "forward",
+        "reference": "Pygathrix_cinerea",
+        "replicate": 0,
+        "target": "Lagothrix_lagotricha"
+      },
+      "expected": {
+        "reference_sha256": "6b29eb43cf250feff7e6a04f0c8787a16352360aa3317fc0ea6ebb532a6a8ceb",
+        "reads_sha256": "779130c1b135333bda5355776201426fa36812f3e4dc83bba8161001ef3944eb",
+        "theta_sha256": "dc512928af980d0acf460cf94486cb8cb4d368e7ecb0d17e6c30f1081421a7ec",
+        "theta_len": 16545,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "dc512928af980d0acf460cf94486cb8cb4d368e7ecb0d17e6c30f1081421a7ec",
+      "history_match": true,
+      "iterations": 6,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 12.412
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 4,
+        "divergence": "same-order",
+        "orientation": "forward",
+        "reference": "Pygathrix_cinerea",
+        "replicate": 0,
+        "target": "Lagothrix_lagotricha"
+      },
+      "expected": {
+        "reference_sha256": "6b29eb43cf250feff7e6a04f0c8787a16352360aa3317fc0ea6ebb532a6a8ceb",
+        "reads_sha256": "779130c1b135333bda5355776201426fa36812f3e4dc83bba8161001ef3944eb",
+        "theta_sha256": "d5ee38d35a3e053e1720365eda3e5ccf160023bcee6c6697987667dcdcadf665",
+        "theta_len": 16511,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "d5ee38d35a3e053e1720365eda3e5ccf160023bcee6c6697987667dcdcadf665",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 7.483
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 8,
+        "divergence": "same-order",
+        "orientation": "forward",
+        "reference": "Pygathrix_cinerea",
+        "replicate": 0,
+        "target": "Lagothrix_lagotricha"
+      },
+      "expected": {
+        "reference_sha256": "6b29eb43cf250feff7e6a04f0c8787a16352360aa3317fc0ea6ebb532a6a8ceb",
+        "reads_sha256": "bcb184842667a084560e87eeb4f4750878f7b1bc7e352f4d5526dac802aa1b6c",
+        "theta_sha256": "cd915d17914e2e560a432b1bfd5bb5d48108cdf3b40905642304d676fc23e15c",
+        "theta_len": 16555,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "cd915d17914e2e560a432b1bfd5bb5d48108cdf3b40905642304d676fc23e15c",
+      "history_match": true,
+      "iterations": 6,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 22.093
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 8,
+        "divergence": "same-order",
+        "orientation": "forward",
+        "reference": "Pygathrix_cinerea",
+        "replicate": 0,
+        "target": "Lagothrix_lagotricha"
+      },
+      "expected": {
+        "reference_sha256": "6b29eb43cf250feff7e6a04f0c8787a16352360aa3317fc0ea6ebb532a6a8ceb",
+        "reads_sha256": "bcb184842667a084560e87eeb4f4750878f7b1bc7e352f4d5526dac802aa1b6c",
+        "theta_sha256": "1a45c9680cf496da6f0db4a2e06ed232d053aa4d49e1a47834b768160b468360",
+        "theta_len": 16522,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "1a45c9680cf496da6f0db4a2e06ed232d053aa4d49e1a47834b768160b468360",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 13.108
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 1,
+        "divergence": "same-genus",
+        "orientation": "forward",
+        "reference": "Rhinopithecus_strykeri",
+        "replicate": 0,
+        "target": "Rhinopithecus_brelichi"
+      },
+      "expected": {
+        "reference_sha256": "43fbb2df806d809a5c24ef65ee874184f054108ae699dbf9c25cbce4ea361c7e",
+        "reads_sha256": "6b6dbad6f5429c0f6a6f3ab8188a88fcf48698ea54b666c677ee54ade6123ef3",
+        "theta_sha256": "16b4a230146209ae84103f12e2343bdd2fa8aa726238e30ac7847771235ad255",
+        "theta_len": 16551,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "16b4a230146209ae84103f12e2343bdd2fa8aa726238e30ac7847771235ad255",
+      "history_match": true,
+      "iterations": 2,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 2.221
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 1,
+        "divergence": "same-genus",
+        "orientation": "forward",
+        "reference": "Rhinopithecus_strykeri",
+        "replicate": 0,
+        "target": "Rhinopithecus_brelichi"
+      },
+      "expected": {
+        "reference_sha256": "43fbb2df806d809a5c24ef65ee874184f054108ae699dbf9c25cbce4ea361c7e",
+        "reads_sha256": "6b6dbad6f5429c0f6a6f3ab8188a88fcf48698ea54b666c677ee54ade6123ef3",
+        "theta_sha256": "16b4a230146209ae84103f12e2343bdd2fa8aa726238e30ac7847771235ad255",
+        "theta_len": 16551,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "16b4a230146209ae84103f12e2343bdd2fa8aa726238e30ac7847771235ad255",
+      "history_match": true,
+      "iterations": 2,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 2.127
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 4,
+        "divergence": "same-genus",
+        "orientation": "forward",
+        "reference": "Rhinopithecus_strykeri",
+        "replicate": 0,
+        "target": "Rhinopithecus_brelichi"
+      },
+      "expected": {
+        "reference_sha256": "43fbb2df806d809a5c24ef65ee874184f054108ae699dbf9c25cbce4ea361c7e",
+        "reads_sha256": "c6de93c25b06b5c5eb312a0264cac36e79a8265b7263c5390cc20d027154d9fa",
+        "theta_sha256": "efdcf1f91c7bf96e544211cadb2c620f23abd80fa4fbf3c9295596d68818766e",
+        "theta_len": 16553,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "efdcf1f91c7bf96e544211cadb2c620f23abd80fa4fbf3c9295596d68818766e",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 8.912
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 4,
+        "divergence": "same-genus",
+        "orientation": "forward",
+        "reference": "Rhinopithecus_strykeri",
+        "replicate": 0,
+        "target": "Rhinopithecus_brelichi"
+      },
+      "expected": {
+        "reference_sha256": "43fbb2df806d809a5c24ef65ee874184f054108ae699dbf9c25cbce4ea361c7e",
+        "reads_sha256": "c6de93c25b06b5c5eb312a0264cac36e79a8265b7263c5390cc20d027154d9fa",
+        "theta_sha256": "efdcf1f91c7bf96e544211cadb2c620f23abd80fa4fbf3c9295596d68818766e",
+        "theta_len": 16553,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "efdcf1f91c7bf96e544211cadb2c620f23abd80fa4fbf3c9295596d68818766e",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 8.567
+    },
+    {
+      "job": {
+        "arm": "CIRR_tau050",
+        "depth": 8,
+        "divergence": "same-genus",
+        "orientation": "forward",
+        "reference": "Rhinopithecus_strykeri",
+        "replicate": 0,
+        "target": "Rhinopithecus_brelichi"
+      },
+      "expected": {
+        "reference_sha256": "43fbb2df806d809a5c24ef65ee874184f054108ae699dbf9c25cbce4ea361c7e",
+        "reads_sha256": "d0f1fd94860ac918a0bb8b7cddeb91b93fe13a38b48d42be9d51aaae1156ae85",
+        "theta_sha256": "4b00b965d8aa8075c46f4cf55d30bdd2f7fca39a4759671313441c4c932cbd13",
+        "theta_len": 16553,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "4b00b965d8aa8075c46f4cf55d30bdd2f7fca39a4759671313441c4c932cbd13",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": false,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 14.559
+    },
+    {
+      "job": {
+        "arm": "Hybrid_read_tau050",
+        "depth": 8,
+        "divergence": "same-genus",
+        "orientation": "forward",
+        "reference": "Rhinopithecus_strykeri",
+        "replicate": 0,
+        "target": "Rhinopithecus_brelichi"
+      },
+      "expected": {
+        "reference_sha256": "43fbb2df806d809a5c24ef65ee874184f054108ae699dbf9c25cbce4ea361c7e",
+        "reads_sha256": "d0f1fd94860ac918a0bb8b7cddeb91b93fe13a38b48d42be9d51aaae1156ae85",
+        "theta_sha256": "4b00b965d8aa8075c46f4cf55d30bdd2f7fca39a4759671313441c4c932cbd13",
+        "theta_len": 16553,
+        "status": "completed"
+      },
+      "actual_theta_sha256": "4b00b965d8aa8075c46f4cf55d30bdd2f7fca39a4759671313441c4c932cbd13",
+      "history_match": true,
+      "iterations": 3,
+      "parameters": {
+        "hybrid": true,
+        "recursive": false,
+        "try_reverse_complement": true,
+        "tau": 0.5,
+        "w": 0.1,
+        "max_iterations": 6,
+        "min_leftover_len": 30,
+        "contig_tau": 0.25,
+        "min_anchor_len": 300,
+        "min_overlap": 20,
+        "boundary_flank": 150,
+        "threads": 1
+      },
+      "elapsed_seconds": 14.195
+    }
+  ],
+  "runtime_source_sha256": {
+    "__init__.py": "ffe99f2e646e800ec0df7073584c11204491d9158baa3f626ea09352aaf669a4",
+    "__main__.py": "3642c466b7e210c595653afc445d2c4396b68cac299aac41515bcb58a637b5e5",
+    "align.py": "e6bcad89d34ff262e1a67f6812ea56edf80db16f4dfb67d95dd12dde5e978974",
+    "boundary.py": "5c642fdf94933de8b2bb9b76770f60c65c911edb94e6c3ce8e1aa0b30ee29e9b",
+    "cli.py": "3bfb5511e69714366a3e47fc19a0a8e27085da47b0945caa6cf771c2e70004a3",
+    "core.py": "642818e0b3506a8d9da8f5b55d6d7eeccd9e9b569aeb5c8179eeae787fb7844b",
+    "estep.py": "f2e452cade08809c68bc39b69078c4ba8b848e5fd46a5ddcab7c30ba63653e70",
+    "hybrid.py": "5fade511d7fca49f900597f777c0307b980659746d59c5c1af42ec3afee3df02",
+    "ncbi.py": "682cf84422ff799e1a9c7f00108e799404cada2d210d2008e755277dcd5141f1",
+    "novoplasty_config.py": "125a0c667b0838a3961c8cfa797f1e082a7d9ee6bb21c2f1550ef9dc46be8bf9",
+    "seqio.py": "49241bfa2e049eaaa77cf680f35e2526e4c000a2eed463d1ae81d3fae5e40c43"
+  }
+}

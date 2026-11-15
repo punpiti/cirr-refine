@@ -1,0 +1,5 @@
+include README.md CHANGELOG.md LICENSE
+recursive-include docs *.md *.json
+recursive-include tools *.py
+recursive-include tests *.py *.json
+recursive-include examples *.md *.py *.fasta *.fastq *.json

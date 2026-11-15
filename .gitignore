@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+*.fasta.part
+
+# Private workspace files
+.ai/
+local-profiles/
+private/
+internal/
+*.private.md
+*.private.json
+.env
+.env.*
+*.p12
+*.pfx
+*.pem
+*.key
+*.kdbx
