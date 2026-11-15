@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4 — 2026-11-15
+
+- Present `-c/--config` as an ordinary CIRR option, without a dedicated comparator section.
+- Describe standard inputs, defaults and examples directly in `--help` and `-h`.
+- Retain the 0.5.3 computation and file-handling behavior.
+
 ## 0.5.3 — 2026-11-15
 
 - Add `--outdir results` to create a FASTA sequence, iteration TSV, and JSON run report together.

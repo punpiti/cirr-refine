@@ -20,16 +20,16 @@ writes a refined FASTA sequence. Optional TSV and JSON reports record each
 iteration and the settings used. Python 3.10 or newer is required; the software
 is available under the MIT license.
 
-Version **0.5.3** adds a result-folder workflow and safer file selection while
+Version **0.5.4** adds a result-folder workflow and safer file selection while
 retaining the computational engine verified against the research results.
 See [CHANGELOG.md](CHANGELOG.md) and [engine verification](docs/ENGINE_PARITY.md).
 
 ## Installation
 
-Download the wheel or source archive from the [v0.5.3 release](https://github.com/punpiti/cirr-refine/releases/tag/v0.5.3). Install the supplied wheel, or install from an extracted source distribution:
+Download the wheel or source archive from the [v0.5.4 release](https://github.com/punpiti/cirr-refine/releases/tag/v0.5.4). Install the supplied wheel, or install from an extracted source distribution:
 
 ```bash
-python -m pip install cirr_refine-0.5.3-py3-none-any.whl
+python -m pip install cirr_refine-0.5.4-py3-none-any.whl
 # Alternatively, from the source distribution directory:
 python -m pip install .
 cirr-refine --version
@@ -42,7 +42,7 @@ For the public implementation cited in the manuscript, install its fixed commit:
 python -m pip install 'git+https://github.com/punpiti/cirr-refine.git@4fe5fcd4d82af95642e6b30a6f2c693b33e0b01d'
 ```
 
-That commit installs v0.5.1. The v0.5.3 release adds input validation,
+That commit installs v0.5.1. The v0.5.4 release adds input validation,
 the worked example, and the result-folder workflow below; its sequence-refinement
 engine and defaults are unchanged. The earlier v0.4.1 DOI archive remains a historical implementation; use the fixed
 commit above when reproducing the public implementation cited in the manuscript.
@@ -111,9 +111,18 @@ cirr-refine --reference NC_012920.1 --reads reads.fastq -o refined.fasta
 # Supply both mate files; the algorithm treats their sequences as individual reads
 cirr-refine --reference ref.fasta --reads reads_R1.fastq.gz reads_R2.fastq.gz -o refined.fasta
 
-# Read the supported fields from a NOVOPlasty-style configuration
+# Optionally read input/output paths from a configuration file
 cirr-refine -c config.txt
 ```
+
+`-c/--config config.txt` is optional. It reads input/output fields from a
+`key=value` file: `Project name`, `Reference sequence` (or `Seed Input`),
+`Combined reads` or `Forward reads`/`Reverse reads`, and `Output path`.
+These field names also accept existing NOVOPlasty-style files; assembly-specific
+settings are ignored. Explicit CLI values take precedence. Paths inside the
+file are relative to that file's directory. Choose one read layout and list
+each read file once. Use `--outdir` to create the result folder, or create the
+configured output directory before running. `--help` lists the supported options.
 
 References must contain exactly one nonempty FASTA record, or be a recognizable NCBI nucleotide
 accession. Read files may be FASTA or FASTQ, with optional gzip compression.
@@ -232,21 +241,6 @@ write_fasta("refined.fasta", header, result.theta)
 
 `run_cirr_hybrid_loop` exposes the Hybrid loop. Its `align_read_fn` argument
 can be constructed with `cirr_refine.estep.build_align_read_fn`.
-
-## NOVOPlasty configuration fields
-
-The supported fields are `Project name`, `Reference sequence` (or `Seed Input`),
-`Combined reads`, `Forward reads`, `Reverse reads`, and `Output path`.
-Explicit command-line arguments take precedence. Mate relationships are not
-used. NOVOPlasty-specific assembly settings, such as k-mer and genome-range
-options, are ignored.
-
-Relative reference/read paths and `Output path` in the configuration are resolved
-against the configuration file's directory. Choose either `Combined reads` or
-`Forward reads`/`Reverse reads`; specifying both is rejected to avoid loading the
-same data twice. Listing the same read file twice is also rejected. Use
-`--outdir results` to create a result folder, overriding the configuration's
-output directory, or create the configured output directory before running.
 
 ## Research software and citations
 

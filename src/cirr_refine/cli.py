@@ -2,7 +2,7 @@
 
   cirr-refine --reference ref.fasta --reads reads.fastq --output theta.fasta
   cirr-refine --reference NC_012920.1 --reads reads.fastq -o theta.fasta
-  cirr-refine -c config.txt          # NOVOPlasty-style config file
+  cirr-refine -c config.txt          # optional text configuration file
 
 --reference accepts either a local FASTA path or an NCBI nucleotide
 accession (e.g. NC_012920.1), fetched and cached automatically. --reads
@@ -57,21 +57,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p.add_argument(
         "-r", "--reference",
-        help="Reference sequence: a FASTA file, or an NCBI nucleotide accession (e.g. NC_012920.1) to fetch automatically. "
-             "Same role as NOVOPlasty config.txt's \"Reference sequence\".",
+        help="Starting reference: one-record FASTA file or NCBI nucleotide accession (e.g. NC_012920.1).",
     )
     p.add_argument(
         "--reads", nargs="+",
-        help="One or more read files (FASTA/FASTQ, plain or .gz) -- covers NOVOPlasty's \"Combined reads\" / "
-             "\"Forward reads\" + \"Reverse reads\" (this tool does not use pairing, so just list every file).",
+        help="One or more FASTA/FASTQ read files, plain or gzip (.gz). List each file once; mate relationships are not used.",
     )
     p.add_argument(
         "-c", "--config",
-        help="NOVOPlasty-style config.txt. Fills in --reference/--reads/--project-name/--output when not given explicitly on the command line.",
+        help="Optional key=value text file: Project name, Reference sequence (or Seed Input), Combined reads or Forward reads/Reverse reads, Output path. CLI arguments override file values; relative file paths resolve beside the config. Assembly-specific fields are ignored.",
     )
     p.add_argument(
         "--project-name",
-        help="Same as NOVOPlasty config.txt's \"Project name\". Used to name the output file when --output is not given.",
+        help="Sample/project label used for the default output filename when --output is not given.",
     )
     p.add_argument(
         "-o", "--output",

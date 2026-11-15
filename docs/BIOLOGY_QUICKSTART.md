@@ -15,7 +15,7 @@ from the reads and does not silently substitute a human or other fixed genome.
 ## Run your sample
 
 ```bash
-python -m pip install cirr_refine-0.5.3-py3-none-any.whl
+python -m pip install cirr_refine-0.5.4-py3-none-any.whl
 cirr-refine -r reference.fasta --reads sample_R1.fastq.gz sample_R2.fastq.gz --outdir sample-results
 ```
 
