@@ -13,7 +13,7 @@ authors = [
     { name = "Punpiti Piamsa-nga", email = "pp@ku.ac.th" },
     { name = "Nalina Phisanbut" },
     { name = "Poonsak Nuchsiri" },
-    { name = "Benchapol Benchaphattharaworakul" },
+    { name = "Benchapol Benchaphattharaworrakul" },
 ]
 dependencies = [
     "numpy>=1.24",
